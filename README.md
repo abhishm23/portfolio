@@ -1,163 +1,40 @@
-# Résumé & Portfolio Pipeline
+# Abhishek Mishra — Portfolio
 
-One YAML file is the source of truth. One command produces two deliverables:
+Static portfolio site for **Abhishek Mishra**, Finance Analyst (G8) in Data & AI Enablement at **Cisco Systems** (Odisha, India · Global Remote).
 
-| Output | What it is | Audience |
-| --- | --- | --- |
-| `dist/Abhishek_Mishra_Resume.pdf` | Single-page, single-column, ATS-parse-safe résumé | Recruiters, applicant tracking systems |
-| `dist/index.html` | Self-contained tabbed portfolio page (91 KB, no external assets except two Google Fonts) | Embedded in Google Sites / served from GitHub Pages |
+- **Canonical Live Site (Cloudflare Pages):** [https://abhishm23.pages.dev](https://abhishm23.pages.dev)
+- **GitHub Pages Mirror (also powers the Google Sites embed):** [https://abhishm23.github.io/portfolio/](https://abhishm23.github.io/portfolio/)
+- **LinkedIn:** [linkedin.com/in/abhishek-mishra23](https://www.linkedin.com/in/abhishek-mishra23)
+- **GitHub:** [github.com/abhishm23](https://github.com/abhishm23)
 
-Both are rendered from [resume_data.yaml](resume_data.yaml). Edit the YAML, rebuild, and the two stay in sync by construction.
+## Overview
 
-Live: <https://abhishm23.github.io/portfolio/>
+I am an AI-native systems builder with 6+ years across enterprise finance analytics and data engineering. I direct AI coding agents (**Claude Code** and **Claude Connectors**) using spec-driven contracts, compliance guardrails, and deterministic verification to ship production enterprise tooling and privacy-first open-source software.
 
-## Build
+### Selected Enterprise Impact (Cisco Systems & Accenture)
+- **FP&A CoE AI Enablement (Cisco):** Delivered **7 of 9** CoE AI priorities end-to-end, including the interactive HTML CoE AI Playbook + feedback portal, the AI Idea Tracker Power App, the Central AI Tools Repository, and Claude Code & Connectors workshops.
+- **Splunk Executive Dashboard (Cisco):** Built from scratch via Claude Code, cutting weekly refresh time from **3 hrs to 15 min** (~92% faster, ~140 hrs/yr saved).
+- **Global Pricing & Discount Platform (Cisco):** Weekly primary owner of the **20M+ row** multi-level RLS platform with fully automated rolling-quarter refreshes and AI narrative insights — recognized with the **Cisco CFO Business Impact Award** (**+1pp** discount improvement).
+- **Controller Matrix AI Engine (Cisco):** End-to-end Claude AI automation drafting reviews, parsing Webex/email replies, and updating Box/SharePoint; registered in the Cisco Bot Portal for compliance.
+- **EMEA Commercial Finance Pack & Analyst Utilities (Cisco):** Saved **~192 hrs/yr** on EMEA CF Pack (Quality of Deals views praised by VP Chris Prosser), **16 hrs/wk** via two zero-dependency standalone DuckDB/Parquet Windows apps, **16 hrs/wk** via the SAP HANA CTO Weekly Business Review pipeline, and **90+ hrs/qtr** via automated Python forecasting.
+- **Enterprise Lakehouse & BI Performance (Accenture):** Built PySpark ETL pipelines into partitioned Databricks Delta Lake tables (GB-to-TB scale for 100+ users) and cut SQL/BI refresh latency by **40–50%**.
 
-```bash
-pip install -r requirements.txt && python -m playwright install chromium
-```
+### Verified Complete Open-Source Systems
 
-```bash
-python build_resume.py
-```
+| System | Category | Live App | Repository |
+| :--- | :--- | :--- | :--- |
+| **ColumnFolio** | Browser-local columnar dataset profiler, Schema Atlas & offline dashboard studio (MIT) | [columnfolio.pages.dev](https://columnfolio.pages.dev) | [abhishm23/ColumnFolio](https://github.com/abhishm23/ColumnFolio) |
+| **RuleFolio** | 11 deterministic browser-local accounting, GST & spreadsheet diagnostic utilities (MIT) | [rulefolio.pages.dev](https://rulefolio.pages.dev) | [abhishm23/RuleFolio](https://github.com/abhishm23/RuleFolio) |
+| **ScrubHar** | 100% browser-local HAR 1.2 network trace sanitizer, secret scrubber & waterfall diff tool (MIT) | [scrubhar.pages.dev](https://scrubhar.pages.dev) | [abhishm23/ScrubHar](https://github.com/abhishm23/ScrubHar) |
+| **TactilQR** | Forever-active offline static QR & 1D/2D barcode print studio with scan checks (MIT) | [tactilqr.pages.dev](https://tactilqr.pages.dev) | [abhishm23/TactilQR](https://github.com/abhishm23/TactilQR) |
+| **Shift (Project Sift)** | Air-gapped local financial audit & 15M-row reconciliation desktop engine with `$0.0000` invariants | — | [abhishm23/Shift](https://github.com/abhishm23/Shift) |
+| **ML-Arena** | 100% offline local CPU commercial analytics & finance forecasting workbench (9 workflows, 131 checks) | — | [abhishm23/ML-Arena](https://github.com/abhishm23/ML-Arena) |
 
-Flags (mutually exclusive):
+## Repository Structure & Deployment
 
-```bash
-python build_resume.py --pdf-only
-```
+Zero build step required. Static assets use relative paths (`./styles.css`, `./app.js`, `./favicon.svg`) so the exact same site works identically at both the root domain (`https://abhishm23.pages.dev/`) and the GitHub Pages subpath (`https://abhishm23.github.io/portfolio/`).
 
-```bash
-python build_resume.py --portfolio-only
-```
-
-Then check the page still behaves — 44 assertions, exits non-zero on any failure:
-
-```bash
-python tests/verify_portfolio.py
-```
-
-Deploying the result: see [DEPLOY.md](DEPLOY.md).
-
-## Layout
-
-```
-resume_data.yaml          the only place content lives
-build_resume.py           loads YAML -> renders Jinja -> prints PDF via Playwright
-templates/
-  resume_pdf.html         PDF markup      -- single column, no tables
-  resume_pdf.css          PDF styling     -- owns @page geometry
-  portfolio_page.html     web markup      -- inlines the two files below
-  portfolio_page.css      web styling     -- aurora, starfield, tilt, shine, reveal
-  portfolio_page.js       web behaviour   -- tabs, reveal, tilt, counters, sub-tabs
-tests/
-  verify_portfolio.py     drives dist/index.html in headless Chromium; 44 checks
-  measure_heights.py      per-tab height table at the widths an embed can take
-dist/
-  Abhishek_Mishra_Resume.pdf
-  index.html
-  resume.html             intermediate the PDF is printed from; git-ignored
-  .nojekyll               stops GitHub Pages from running Jekyll over dist/
-```
-
-`dist/` is committed on purpose: it is what gets published to the `gh-pages` branch.
-
-## The page is tabbed, and that is load-bearing
-
-A Google Sites embed gets a **fixed** height and never auto-resizes, so a single
-10,000px scrolling page would show a tenth of itself at a time. The content is
-therefore split across six ARIA tab panels — Profile, Capabilities, Experience,
-Selected Work, Credentials, Contact — which brings the tallest view down to
-roughly one frame.
-
-Three things follow from that design and are easy to break:
-
-- **Hiding is the script's job, never the markup's.** `portfolio_page.html` ships
-  with no `hidden` attribute on any panel. `initTabs()` adds them. So a total JS
-  failure degrades to the old long scrolling page — every word still readable —
-  rather than a blank frame. Do not author `hidden` into the template.
-- **A panel switch has to re-run the reveal sweep.** An element observed while
-  its panel is `display:none` reports zero intersection *forever after*. That is
-  why `initReveal()` exports `refreshReveal()` and why `activate()` and the
-  Selected Work sub-tabs both call it.
-- **The sweep must skip zero-size rects.** Two of the three Work pillars are
-  hidden at any time, so their cards measure `0×0` at the origin and would
-  otherwise satisfy "top is above the fold" and reveal with no stagger.
-
-### URL contract
-
-| URL | Effect |
-| --- | --- |
-| `index.html` | Full page, Profile tab active |
-| `index.html?tab=work` | Full page, Selected Work active |
-| `index.html#credentials` | Same, via hash (`?tab=` wins if both are present) |
-| `index.html?solo=1&tab=experience` | **One panel alone** — masthead, tab bar and footer removed |
-
-`?solo=1` is what makes "embed the sections one at a time" possible without
-building six files: point six separate Sites embeds at the same URL with
-different `tab=` values. Valid keys are the `data-tab` values in the template:
-`profile`, `capabilities`, `experience`, `work`, `credentials`, `contact`. An
-unknown key falls back to Profile rather than rendering nothing.
-
-The active tab is written back to the URL with `replaceState`, never
-`pushState` — inside an iframe, pushing history entries hijacks the host page's
-Back button.
-
-## Invariants
-
-Four rules hold this together. Breaking any of them is a real regression, not a style nit.
-
-**1. The PDF is exactly one page.** `build_resume.py` counts `/Count` in the PDF trailer after printing and exits `1` if the total is not 1. A failing build is the intended behaviour — it means content was added without trimming something else. `resume_data.yaml` carries an inline warning that a 6th `core_skills` category will overflow.
-
-**2. Page geometry lives only in CSS.** `generate_pdf()` calls Playwright with `prefer_css_page_size=True` and passes no `margin`, so `@page { size: A4 portrait; margin: 9mm 13mm; }` in `resume_pdf.css` is the single source of truth. Setting margins in Python as well produces silent double-margins.
-
-**3. Included asset files are parsed by Jinja.** `portfolio_page.css` and `portfolio_page.js` are pulled in with `{% include %}`, so Jinja lexes them. A doubled opening brace, a brace-percent pair, or a brace-hash pair anywhere in those files — *including inside comments* — kills the build. Both files carry this warning in their header. To check after editing:
-
-```bash
-grep -nE '\{\{|\{%|\{#' templates/portfolio_page.css templates/portfolio_page.js
-```
-
-**4. The web page covers the whole YAML.** The PDF is deliberately selective (3 flagship projects as one-liners plus the portfolio URL); the page is not. Current coverage, verified by querying the rendered DOM rather than by assertion: 9 project cards, 5 skill cards, 9 experience bullets, 18 metric chips, 3 flagship tags. Adding a YAML field means adding it to `portfolio_page.html`. The one intentional omission is `contact.portfolio_url`, since the page *is* that URL.
-
-## Things that will bite you
-
-- **`StrictUndefined` is on.** Referencing a key the YAML does not have raises at render time instead of quietly producing an empty string. That is the point — but it means new template variables must also be injected in `build_resume.py` (as `pdf_name` is) or added to the YAML.
-- **`auto-fit` grid tracks cannot shrink below a fixed minimum.** `minmax(440px, 1fr)` overflows any viewport narrower than 440px. All four grids in `portfolio_page.css` use `minmax(min(Npx, 100%), 1fr)` for this reason. Reintroducing the bare pixel form brings back horizontal scroll on phones.
-- **`IntersectionObserver` alone is not enough for scroll reveal.** A fast wheel flick, an anchor jump, or a `display:none` panel can leave an element invisible *permanently*. `initReveal()` pairs the observer with a rAF-throttled scroll sweep that force-reveals anything already in or past view.
-- **Counters must skip ranges.** `"1-2%"` matches a leading-number regex and would animate through `"0-2%"`. `initCounters()` bails on any value containing a digit-dash-digit.
-- **Google Sites sandboxes the embed.** Nothing on the page persists state, and the résumé download link carries `target="_blank"` so a sandbox that blocks downloads still surfaces the PDF. See [DEPLOY.md](DEPLOY.md).
-
-## Verified state
-
-Last full pass:
-
-```
-python build_resume.py         -> PDF 1 page, 203 KB; index.html 91 KB self-contained
-python tests/verify_portfolio.py -> 44 passed, 0 failed, no console errors
-
-tallest panel      1440px  3,258px (Selected Work, all 9 cards)
-                   1030px  3,398px      <- Google Sites full-width section
-                    390px  6,025px
-shortest panel     1030px    900px (Credentials)
-no horizontal overflow at 390 / 640 / 768 / 1030 / 1440px
-
-reduced-motion     all content visible, no tilt transform, no panel animation
-live Pages URL     fonts load, PDF link resolves under /portfolio/, 0 errors
-```
-
----
-
-## 🛠️ Tech Stack & Open Source Credits
-
-- **[Jinja2](https://palletsprojects.com/p/jinja/)** — High-performance Python templating engine.
-- **[Playwright](https://playwright.dev/)** — Headless browser execution for deterministic PDF generation.
-- **[PyYAML](https://pyyaml.org/)** — Strict YAML parsing for single-source-of-truth configuration.
-- **[Google Fonts (Inter & Space Grotesk)](https://fonts.google.com/)** — Typography design.
-
----
-
-## 👥 Authors & Contributors
-
-- **Author:** [Abhishek Mishra](https://github.com/abhishm23) — *Senior Analytics & GenAI Engineer*
-- **Co-Developer / AI Pair Programmer:** [Google Antigravity](https://antigravity.google/)
-
+| Branch | Purpose |
+| :--- | :--- |
+| `main` | Canonical static source (`index.html`, `styles.css`, `app.js`, `favicon.svg`, `robots.txt`, `_headers`, `.nojekyll`, `README.md`) |
+| `gh-pages` | Published GitHub Pages root served at `https://abhishm23.github.io/portfolio/` and embedded by `sites.google.com/view/abhishek23` |
